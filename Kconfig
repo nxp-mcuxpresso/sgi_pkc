@@ -455,5 +455,6 @@ config MCUX_COMPONENT_component.sgi_pkc
     endmenu
 
 rsource "pqc/Kconfig"
+rsource "spake2p/Kconfig"
 
 endmenu

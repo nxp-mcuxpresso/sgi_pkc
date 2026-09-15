@@ -1,0 +1,74 @@
+# -------------------------------------
+# Copyright 2026 NXP
+# SPDX-License-Identifier: BSD-3-Clause
+# -------------------------------------
+
+menu "SGI PKC - SPAKE2+ Addon"
+
+config MCUX_COMPONENT_component.sgi_pkc_spake2p
+    bool "SGI PKC - SPAKE2+ Addon"
+    # This is just an addon for the sgi_pkc component. It depends only on
+    # public sgi_pkc APIs (mcuxClEcc, mcuxClHash, mcuxClMac, mcuxClHmac,
+    # mcuxClKey, mcuxClRandom, mcuxClSession) and does not modify any sgi_pkc
+    # source or header. This component does not implement the SPAKE2+
+    # registration phase (password to w0/w1/L); it operates on already
+    # derived key material in PSA-compatible key blob formats, see
+    # mcuxClSpake2p_classifyKeyBlob.
+    #
+    # NOTE: this addon is not part of the CLib product. It does not go
+    # through the same qualification, review and maintenance process as the
+    # base CLib and PQC CLib, and carries no equivalent security guarantees.
+    select MCUX_COMPONENT_component.sgi_pkc
+    select MCUX_COMPONENT_component.sgi_pkc.ecc
+    select MCUX_COMPONENT_component.sgi_pkc.hashmodes
+    select MCUX_COMPONENT_component.sgi_pkc.hmac
+    select MCUX_COMPONENT_component.sgi_pkc.mac
+    select MCUX_COMPONENT_component.sgi_pkc.mac_modes
+    select MCUX_COMPONENT_component.sgi_pkc.kdf_modes
+    select MCUX_COMPONENT_component.sgi_pkc.key
+    select MCUX_COMPONENT_component.sgi_pkc.random
+    select MCUX_COMPONENT_component.sgi_pkc.random_modes
+    select MCUX_COMPONENT_component.sgi_pkc.session
+
+    menu "Variants"
+        config MCUX_COMPONENT_component.sgi_pkc_spake2p.matter
+            bool "Matter (MATTER_PAKE, draft-02, HMAC-SHA256)"
+            default n
+
+        config MCUX_COMPONENT_component.sgi_pkc_spake2p.ccc
+            bool "CCC Digital Key (draft-02, CMAC-AES-128)"
+            default n
+            select MCUX_COMPONENT_component.sgi_pkc.aes
+            select MCUX_COMPONENT_component.sgi_pkc.mac_modes
+
+        config MCUX_COMPONENT_component.sgi_pkc_spake2p.rfc9383
+            bool "RFC9383, P-256/SHA-256/HKDF-SHA256/HMAC-SHA256 ciphersuite"
+            default n
+            select MCUX_COMPONENT_component.sgi_pkc.aes
+            select MCUX_COMPONENT_component.sgi_pkc.mac_modes
+    endmenu
+
+    menu "Examples"
+        config MCUX_COMPONENT_component.sgi_pkc_spake2p.examples
+            bool "Examples"
+            select MCUX_COMPONENT_component.sgi_pkc.example
+            select MCUX_COMPONENT_component.sgi_pkc_spake2p.examples_matter
+            select MCUX_COMPONENT_component.sgi_pkc_spake2p.examples_ccc
+            select MCUX_COMPONENT_component.sgi_pkc_spake2p.examples_rfc9383
+
+        config MCUX_COMPONENT_component.sgi_pkc_spake2p.examples_matter
+            bool "Matter example (CHIP SDK PASE test vector)"
+            default n
+            select MCUX_COMPONENT_component.sgi_pkc_spake2p.matter
+
+        config MCUX_COMPONENT_component.sgi_pkc_spake2p.examples_ccc
+            bool "CCC example (self-consistency check, see example file header)"
+            default n
+            select MCUX_COMPONENT_component.sgi_pkc_spake2p.ccc
+
+        config MCUX_COMPONENT_component.sgi_pkc_spake2p.examples_rfc9383
+            bool "RFC9383 example (official RFC9383 Appendix C test vector)"
+            default n
+            select MCUX_COMPONENT_component.sgi_pkc_spake2p.rfc9383
+    endmenu
+endmenu

@@ -287,7 +287,9 @@ config SGI_PKC_CRC
 config SGI_PKC_GLIKEY
 	bool
 	default y
+	depends on !SGI_PKC_PLATFORM_MCXW
 	help
 	  Glikey component for key management.
+	  Not available on MCXW7xx platforms
 
 endif # SGI_PKC
